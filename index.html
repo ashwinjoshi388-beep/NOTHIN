@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rē'bərTH | Aftercare Night Serum</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --beige:#f5e9da;
+  --white:#ffffff;
+  --accent:#d6bfa7;
+  --text:#333;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif;}
+
+body{
+  background:var(--beige);
+  color:var(--text);
+}
+
+header{
+  background:var(--white);
+  padding:20px;
+  text-align:center;
+  box-shadow:0 2px 10px rgba(0,0,0,0.05);
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+
+header h1{
+  font-weight:700;
+  font-size:28px;
+}
+
+header p{
+  font-size:14px;
+  color:#777;
+}
+
+.container{
+  padding:15px;
+}
+
+.filters{
+  text-align:center;
+  margin:15px 0;
+}
+
+.filters button{
+  padding:8px 15px;
+  margin:5px;
+  border:none;
+  background:var(--white);
+  border-radius:20px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.filters button:hover{
+  background:var(--accent);
+  color:#fff;
+}
+
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:15px;
+}
+
+.card{
+  background:var(--white);
+  border-radius:12px;
+  padding:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.05);
+  text-align:center;
+  transition:0.3s;
+}
+
+.card img{
+  width:100%;
+  border-radius:10px;
+}
+
+.card h3{
+  font-size:14px;
+  margin:8px 0;
+}
+
+.card p{
+  font-size:12px;
+  color:#666;
+}
+
+.price{
+  font-weight:600;
+  margin:5px 0;
+}
+
+.card button{
+  background:var(--accent);
+  border:none;
+  padding:8px;
+  width:100%;
+  border-radius:8px;
+  color:white;
+  cursor:pointer;
+}
+
+.cart-icon{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:var(--accent);
+  color:white;
+  width:55px;
+  height:55px;
+  border-radius:50%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:20px;
+  cursor:pointer;
+}
+
+.cart-count{
+  position:absolute;
+  top:-5px;
+  right:-5px;
+  background:red;
+  color:white;
+  font-size:12px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.cart-modal{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:white;
+  max-height:80vh;
+  overflow:auto;
+  padding:15px;
+  box-shadow:0 -5px 15px rgba(0,0,0,0.1);
+  display:none;
+}
+
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+  font-size:14px;
+}
+
+.qty-controls button{
+  padding:3px 8px;
+  margin:0 3px;
+}
+
+.checkout{
+  margin-top:15px;
+}
+
+input,textarea{
+  width:100%;
+  padding:8px;
+  margin:5px 0;
+}
+
+.whatsapp{
+  position:fixed;
+  bottom:20px;
+  left:20px;
+  background:#25D366;
+  color:white;
+  padding:10px 15px;
+  border-radius:25px;
+  text-decoration:none;
+  font-size:14px;
+}
+.success{
+  text-align:center;
+  padding:15px;
+  color:green;
+  display:none;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>rē'bərTH</h1>
+  <p>Aftercare Night Serum | Delhi NCR</p>
+</header>
+
+<div class="container">
+
+<div class="filters">
+  <button onclick="filterCategory('all')">All</button>
+  <button onclick="filterCategory('Face serum')">Face Serum</button>
+</div>
+
+<div class="products" id="productList"></div>
+
+</div>
+
+<div class="cart-icon" onclick="toggleCart()">
+🛒
+<div class="cart-count" id="cartCount">0</div>
+</div>
+
+<a class="whatsapp" href="https://wa.me/917987714906" target="_blank">Chat on WhatsApp</a>
+
+<div class="cart-modal" id="cartModal">
+<h3>Your Cart</h3>
+<div id="cartItems"></div>
+<h4 id="grandTotal">Total: ₹0</h4>
+
+<form id="orderForm" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+<input type="hidden" name="order_summary" id="orderSummary">
+<input type="text" name="name" placeholder="Customer Name" required>
+<input type="text" name="phone" placeholder="Phone Number" required>
+<textarea name="address" placeholder="Delivery Address" required></textarea>
+<textarea name="instructions" placeholder="Special Instructions (Optional)"></textarea>
+<button type="submit">Place Order</button>
+</form>
+
+<div class="success" id="successMsg">
+Order placed! rē'bərTH will contact you on WhatsApp to confirm.
+</div>
+
+</div>
+
+<script>
+
+const products = Array(8).fill({
+  name:"Rebarth Face Serum (25 ml)",
+  price:349,
+  category:"Face serum",
+  image:"https://i.ibb.co/pr3Lj5mv/Whats-App-Image-2026-02-23-at-10-51-34-PM.jpg",
+  description:"Authentic face serum made of essential oils, specially handcrafted."
+});
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function displayProducts(){
+  const list=document.getElementById("productList");
+  list.innerHTML="";
+  products.forEach((p,i)=>{
+    list.innerHTML+=`
+    <div class="card" data-category="${p.category}">
+      <img src="${p.image}" loading="lazy" alt="Rebarth Face Serum 25 ml bottle">
+      <h3>${p.name}</h3>
+      <p>${p.description}</p>
+      <div class="price">₹${p.price}</div>
+      <button onclick="addToCart(${i})">Add to Cart</button>
+    </div>`;
+  });
+}
+
+function filterCategory(cat){
+  document.querySelectorAll('.card').forEach(card=>{
+    card.style.display = (cat==='all'||card.dataset.category===cat)?'block':'none';
+  });
+}
+
+function addToCart(index){
+  const product=products[index];
+  const existing=cart.find(item=>item.name===product.name);
+  if(existing){existing.qty++;}
+  else{cart.push({...product,qty:1});}
+  updateCart();
+}
+
+function updateCart(){
+  localStorage.setItem("cart",JSON.stringify(cart));
+  document.getElementById("cartCount").innerText=cart.reduce((a,b)=>a+b.qty,0);
+
+  const items=document.getElementById("cartItems");
+  items.innerHTML="";
+  let total=0;
+  cart.forEach((item,i)=>{
+    const subtotal=item.price*item.qty;
+    total+=subtotal;
+    items.innerHTML+=`
+    <div class="cart-item">
+      <div>
+        ${item.name}<br>
+        ₹${item.price} x ${item.qty} = ₹${subtotal}
+        <div class="qty-controls">
+          <button onclick="changeQty(${i},-1)">-</button>
+          <button onclick="changeQty(${i},1)">+</button>
+          <button onclick="removeItem(${i})">Remove</button>
+        </div>
+      </div>
+    </div>`;
+  });
+  document.getElementById("grandTotal").innerText="Total: ₹"+total;
+}
+
+function changeQty(index,delta){
+  cart[index].qty+=delta;
+  if(cart[index].qty<=0) cart.splice(index,1);
+  updateCart();
+}
+
+function removeItem(index){
+  cart.splice(index,1);
+  updateCart();
+}
+
+function toggleCart(){
+  const modal=document.getElementById("cartModal");
+  modal.style.display=modal.style.display==="block"?"none":"block";
+}
+
+document.getElementById("orderForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  let summary="Order from rē'bərTH\n\n";
+  let total=0;
+  cart.forEach(item=>{
+    summary+=`${item.name} - Qty: ${item.qty} - ₹${item.price*item.qty}\n`;
+    total+=item.price*item.qty;
+  });
+  summary+=`\nGrand Total: ₹${total}`;
+  document.getElementById("orderSummary").value=summary;
+
+  fetch(this.action,{
+    method:"POST",
+    body:new FormData(this),
+    headers:{'Accept':'application/json'}
+  }).then(response=>{
+    if(response.ok){
+      cart=[];
+      updateCart();
+      this.reset();
+      document.getElementById("successMsg").style.display="block";
+    }
+  });
+});
+
+displayProducts();
+updateCart();
+
+</script>
+
+</body>
+</html>
